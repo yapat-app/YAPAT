@@ -123,6 +123,7 @@
       <tbody>
         <tr><td><code>VITE_YAPAT_BACKEND_URL</code></td><td>No</td><td>Backend API base URL; defaults to <code>http://localhost:8000</code>. The frontend container can also set it at start-up.</td></tr>
         <tr><td><code>VITE_YAPAT_FRONTEND_URL</code></td><td>No</td><td>Public frontend URL used for invitation links.</td></tr>
+        <tr><td><code>VITE_STUDY_MODE</code></td><td>No</td><td><code>0</code> or unset shows the full interface, including Filters and Feature Projection. <code>1</code> turns on the study features; the other <code>VITE_STUDY_*</code> settings apply only then. Fixed at build time: rebuild with <code>docker compose up -d --build</code> after changing it.</td></tr>
         <tr><td><code>VITE_STUDY_LOGGING_ENABLED</code></td><td>No</td><td>Sends a timestamped log of interactions to <code>/api/study-events/batch</code>; off by default.</td></tr>
         <tr><td><code>VITE_STUDY_LOGGING_FLUSH_SECONDS</code></td><td>No</td><td>How often logged events are sent; default 10 seconds.</td></tr>
       </tbody>

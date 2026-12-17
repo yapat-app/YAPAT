@@ -128,8 +128,9 @@ window.YAPAT_DOCS = {
     {
       id: "operations",
       label: "Operations",
-      summary: "Deployment, Docker, environment variables, and troubleshooting.",
+      summary: "Hardware and sizing, deployment, Docker, environment variables, and troubleshooting.",
       pages: [
+        { id: "hardware-sizing", title: "Hardware and Sizing", href: "operations/hardware-sizing/" },
         { id: "deployment", title: "Deployment", href: "operations/deployment/" },
         { id: "docker", title: "Docker", href: "operations/docker/" },
         { id: "environment", title: "Environment Setup", href: "operations/environment/" },

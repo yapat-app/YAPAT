@@ -47,7 +47,7 @@
       <tbody>
         <tr><td>Docker with Docker Compose</td><td>Runs the backend, database, and workers.</td></tr>
         <tr><td>Node.js 20.19 or newer</td><td>Runs the frontend.</td></tr>
-        <tr><td>NVIDIA graphics processing unit (GPU), optional</td><td>Speeds up embeddings and model training.</td></tr>
+        <tr><td>NVIDIA graphics processing unit (GPU), optional</td><td>Speeds up embeddings and model training. See <a href="../../operations/hardware-sizing/">Hardware and Sizing</a> for laptop versus server.</td></tr>
       </tbody>
     </table>
 
@@ -55,12 +55,13 @@
 
     <pre><code>git clone --recurse-submodules https://github.com/yapat-app/YAPAT.git
 cd YAPAT
-git -C backend checkout finalUserStudyScaled
-git -C frontend checkout finalUserStudyScaled</code></pre>
+git -C backend checkout main
+git -C frontend checkout main</code></pre>
 
     <p>
       The backend and frontend are Git submodules; the two
-      <code>checkout</code> commands select their release branch.
+      <code>checkout</code> commands select the current release, the
+      <code>main</code> branch.
     </p>
 
     <h2>2. Start the backend</h2>
