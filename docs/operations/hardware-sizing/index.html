@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Choosing between a laptop and a server, what limits processing speed, and where your recordings can live.">
+  <title>YAPAT Documentation – Hardware and Sizing</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/yapat-icon.svg">
+
+  <script>
+    /* Apply theme + JS flag before first paint (avoids unstyled/wrong-theme flash). */
+    (function () {
+      var d = document.documentElement, t = null;
+      d.classList.add("docs-js");
+      try { t = localStorage.getItem("yapat-docs-theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") {
+        t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      if (t === "dark") d.setAttribute("data-theme", "dark");
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="../../styles/components.css">
+  <link rel="stylesheet" href="../../styles/docs.css">
+</head>
+<body>
+  <main data-docs-content>
+
+    <h1>Hardware and Sizing</h1>
+
+    <p class="lede">
+      YAPAT runs on a single laptop or on a shared server. The right choice
+      depends on how many people annotate and how many hours of audio you need to
+      process. This page explains how to choose, what limits processing speed,
+      whether recordings can stay on an external drive, and what to expect for a
+      10 GB pilot and for a collection of about 1 TB.
+    </p>
+
+    <h2>Choose a laptop or a server</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Situation</th>
+          <th>Recommendation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>One person trying YAPAT, or running a small pilot</td><td>A laptop is sufficient.</td></tr>
+        <tr><td>Several people annotating together</td><td>Host YAPAT on a server.</td></tr>
+        <tr><td>A collection of about 1 TB</td><td>Use a server with an NVIDIA graphics processing unit (GPU).</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      On a server, all annotators work on the same dataset, the same labels, and
+      the same model, and nobody has to keep a laptop running. To set up a server,
+      see <a href="../deployment/">Deployment</a>. To run YAPAT on one machine,
+      follow <a href="../../getting-started/installation/">Installation</a>.
+    </p>
+
+    <h2>What limits processing speed</h2>
+
+    <p>
+      When you add a dataset, YAPAT preprocesses the audio by computing an
+      <strong>embedding</strong> for every snippet. An embedding is a compact
+      numeric summary of a snippet; YAPAT uses embeddings for the
+      <a href="../../guides/annotation-hub/#the-projection">Feature Projection</a>
+      and for <a href="../../concepts/annotation-feeds/active-learning/">active learning</a>. Running
+      the embedding model over every snippet is the slow part of preprocessing.
+    </p>
+
+    <p>On a laptop, the resources compare as follows:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Resource</th>
+          <th>Effect on preprocessing</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Central processing unit (CPU)</td><td>The main limit. The embedding model runs on the CPU unless a GPU is available.</td></tr>
+        <tr><td>GPU</td><td>Speeds up embedding considerably. Docker on a Mac cannot use the GPU, so on most laptops this step runs on the CPU only.</td></tr>
+        <tr><td>Disk speed</td><td>Matters less, unless the recordings are on a slow USB hard drive.</td></tr>
+        <tr><td>Memory (RAM)</td><td>Rarely the limit for a pilot-sized dataset.</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      The limiting factor is therefore processing time, not the number of files.
+      Preprocessing time grows with the <strong>total hours of audio</strong>. To
+      use an NVIDIA GPU on a server, see <a href="../docker/">Docker</a> and
+      <a href="../deployment/#gpu-deployments">GPU deployments</a>.
+    </p>
+
+    <h2>Recordings on an external drive</h2>
+
+    <p>
+      YAPAT does not copy your recordings onto the internal drive. It reads them
+      in place from the folder set as <code>HOST_DATA_ROOT</code> in the backend
+      <code>.env</code> file, which Docker mounts read-only. That folder can be on
+      an external drive, as long as the drive is connected while YAPAT is running.
+    </p>
+
+    <ol>
+      <li>
+        Set <code>HOST_DATA_ROOT</code> in <code>backend/.env</code> to the folder
+        on the drive that holds your audio.
+      </li>
+      <li>
+        On a Mac, allow the drive in
+        <strong>Docker Desktop → Settings → Resources → File sharing</strong>.
+        Docker can only read folders that are listed there.
+      </li>
+      <li>
+        Restart the backend, then add the dataset. If the folder picker in
+        <strong>Add Dataset</strong> is empty, see
+        <a href="../troubleshooting/#the-folder-picker-in-add-dataset-is-empty">Troubleshooting</a>.
+      </li>
+    </ol>
+
+    <h3>What is stored where</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Recordings</td><td>Read in place from <code>HOST_DATA_ROOT</code>, which can be an external drive. Not copied.</td></tr>
+        <tr><td>Embeddings and cached spectrograms</td><td>Inside Docker, on the internal drive. They are much smaller than the audio.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Dataset size guidelines</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Dataset</th>
+          <th>What to expect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>10 GB pilot</td><td>Reasonable on a laptop. Preprocessing takes a while on the CPU, but it completes.</td></tr>
+        <tr><td>About 1 TB</td><td>Use a server with an NVIDIA GPU. Processing that much audio in batches on a laptop CPU is possible, but very slow, and the laptop stays busy for a long time.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Only the Feed is visible</h2>
+
+    <p>
+      The Filters and Feature Projection panels are part of the open-source
+      version of YAPAT. If a local installation shows only the Feed, the cause is
+      most likely its version: before November, the frontend started in a reduced
+      view that shows only the Feed, while newer versions always show the full
+      view. To fix it, update the frontend and rebuild it as described in
+      <a href="../troubleshooting/#i-only-see-the-feed-without-the-filters-and-feature-projection">Troubleshooting</a>.
+      The <code>VITE_STUDY_MODE</code> setting is described under
+      <a href="../environment/#frontend-variables">Frontend variables</a>.
+    </p>
+
+  </main>
+
+  <script src="../../js/docs-config.js"></script>
+  <script src="../../js/docs-framework.js"></script>
+</body>
+</html>

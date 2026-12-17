@@ -177,6 +177,41 @@ docker compose logs -f api        # follow one service's log</code></pre>
       <code>docker-compose.yml</code>. See <a href="../docker/">Docker</a>.
     </p>
 
+    <h3>I only see the Feed, without the Filters and Feature Projection</h3>
+
+    <p>
+      The Filters and Feature Projection panels are part of the open-source
+      version, so this is most likely a version issue. Before November, the
+      frontend started in a reduced view that shows only the Feed. Newer versions
+      always show the full view. To fix it:
+    </p>
+
+    <ol>
+      <li>
+        Update the frontend to the latest <code>main</code> branch:
+        <pre><code>cd frontend
+git checkout main
+git pull</code></pre>
+      </li>
+      <li>
+        Make sure <code>VITE_STUDY_MODE</code> is unset or set to <code>0</code>
+        in <code>frontend/.env</code>.
+      </li>
+      <li>
+        Rebuild the frontend container. Settings are fixed at build time, so a
+        restart alone is not enough:
+        <pre><code>docker compose up -d --build</code></pre>
+      </li>
+    </ol>
+
+    <p>
+      No extra preprocessing step is needed. The projection appears once the
+      dataset's embeddings have been computed. If only the Feed still shows, send
+      a screenshot and the output of <code>git log -1</code> in the
+      <code>frontend</code> folder; see
+      <a href="#reporting-a-problem">Reporting a problem</a>.
+    </p>
+
     <h2>Reporting a problem</h2>
 
     <p>
